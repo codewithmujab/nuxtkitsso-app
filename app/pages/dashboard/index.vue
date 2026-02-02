@@ -46,7 +46,7 @@ const appMenus = [
   {
     title: 'Admin Panel',
     desc: 'Kelola User, Role, dan Konfigurasi Sistem.',
-    to: '/admin-panel', // Link ke halaman admin
+    to: '/adminsuperx', // Link ke halaman admin
     icon: 'shield', // Icon identifier
     color: 'purple',
     show: computed(() => hasRole('admin')) // Hanya muncul jika role = admin
