@@ -1,230 +1,115 @@
 <script setup lang="ts">
-useHead({
-  title: 'Dashboard | PARTNERSHIP MBX',
-})
+// 1. Setup
+definePageMeta({ layout: 'default', middleware: 'role-guard' })
 
-// 1. Integrasi Layout & Middleware
-definePageMeta({
-  layout: 'default',
-  middleware: 'role-guard'
-})
-
-// 2. Definisi Type Data User
-interface UserSession {
-  id: number
-  name: string
-  email: string
-  roles: string[] 
-  app_id?: string
-}
-
-const config = useRuntimeConfig()
 const { data, signOut } = useAuth()
+const config = useRuntimeConfig()
 
-// 3. Casting Data User
-const user = computed(() => data.value as unknown as UserSession)
+// 2. Dynamic Data
+const user = computed(() => data.value as any)
+const appName = computed(() => config.public.appName || 'Application')
 
-// Helper: Inisial Nama (ex: "Intan Chandra" -> "IC")
+// 3. Helper Initials
 const userInitials = computed(() => {
   const name = user.value?.name || 'User'
-  return name.split(' ').map((n) => n[0]).join('').substring(0, 2).toUpperCase()
+  return name.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase()
 })
 
-// Helper: Warna Badge Role
-const getRoleColor = (roleName: string) => {
-  const r = roleName.toLowerCase()
-  if (r === 'admin' || r === 'superadmin') return 'bg-purple-100 text-purple-700 border-purple-200'
-  if (r === 'editor') return 'bg-blue-100 text-blue-700 border-blue-200'
-  if (r === 'validator') return 'bg-orange-100 text-orange-700 border-orange-200'
-  return 'bg-green-100 text-green-700 border-green-200'
-}
-
-// Helper: Cek Role
-const hasRole = (roleNeeded: string) => {
-  return user.value?.roles?.includes(roleNeeded) || false
-}
-
-// 4. Definisi Menu Navigasi
-// Gunakan computed agar reaktif terhadap perubahan role user
-const appMenus = computed(() => [
-  {
-    title: 'Client Manager',
-    desc: 'Kelola aplikasi OAuth & Credential.',
-    to: '/admin/clients', // Link ke halaman yang kita buat sebelumnya
-    icon: 'server',
-    color: 'purple',
-    show: hasRole('admin') || hasRole('superadmin')
-  },
-  {
-    title: 'App Roles',
-    desc: 'Kelola pengguna dan hak akses role.',
-    to: '/admin/roles', // Link ke halaman user
-    icon: 'check',
-    color: 'indigo',
-    show: hasRole('admin') || hasRole('superadmin')
-  },
-  {
-    title: 'User Management',
-    desc: 'Kelola pengguna dan hak akses role.',
-    to: '/admin/users', // Link ke halaman user
-    icon: 'users',
-    color: 'indigo',
-    show: hasRole('admin') || hasRole('superadmin')
-  },
-])
-
-// 5. Logout Global
+// 4. Logout Logic
 const handleLogout = async () => {
   await signOut({ redirect: false })
-  const goLogoutUrl = `${config.public.sso.baseUrl}/logout?redirect_uri=${config.public.sso.redirectUri}`
-  window.location.href = goLogoutUrl
+  // Redirect ke SSO Logout endpoint untuk membersihkan session di server juga
+  window.location.href = `${config.public.sso.baseUrl}/logout?redirect_uri=${window.location.origin}`
+}
+
+// 5. Helper Warna Role (Biar cantik)
+const getRoleColor = (role: string) => {
+  if (['admin', 'superadmin'].includes(role.toLowerCase())) return 'bg-purple-100 text-purple-700 border-purple-200'
+  if (['editor', 'manager'].includes(role.toLowerCase())) return 'bg-blue-100 text-blue-700 border-blue-200'
+  return 'bg-gray-100 text-gray-600 border-gray-200'
 }
 </script>
 
 <template>
-  <div class="py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto font-sans">
+  <div class="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto font-sans">
     
-    <div class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
-        <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">
-          Dashboard Mitra
+        <h1 class="text-2xl font-bold text-gray-900 tracking-tight">
+          Dashboard {{ appName }}
         </h1>
-        <p class="text-gray-500 mt-2 text-lg">
-          Halo, <span class="font-bold text-gray-800">{{ user?.name }}</span>! 👋
+        <p class="text-gray-500 text-sm mt-1">
+          Selamat datang kembali, <span class="font-semibold text-gray-800">{{ user?.name }}</span>!
         </p>
       </div>
       
-      <button 
-        @click="handleLogout"
-        class="inline-flex items-center px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-red-600 transition shadow-sm"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-        </svg>
-        Keluar Sesi
-      </button>
+      <div class="flex gap-3">
+        <NuxtLink to="/profile" class="px-4 py-2 bg-white border border-gray-200 text-gray-600 text-sm font-bold rounded-xl hover:bg-gray-50 transition shadow-sm">
+          Edit Profil
+        </NuxtLink>
+        <button @click="handleLogout" class="px-4 py-2 bg-red-50 text-red-600 border border-red-100 text-sm font-bold rounded-xl hover:bg-red-100 transition shadow-sm">
+          Keluar
+        </button>
+      </div>
     </div>
 
-<div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-12">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       
-      <div class="px-6 py-5 border-b border-gray-50 bg-gray-50/50 flex flex-col sm:flex-row justify-between items-center gap-4">
-        <h2 class="font-bold text-gray-700 flex items-center gap-2">
-          <svg class="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" /></svg>
-          Informasi Akun
-        </h2>
-        
-        <div class="flex gap-2 flex-wrap justify-center sm:justify-end">
-          <template v-if="user?.roles && user.roles.length > 0">
-            <span 
-              v-for="(role, index) in user.roles" 
-              :key="index"
-              :class="['px-3 py-1 rounded-lg text-xs font-bold border uppercase tracking-wider', getRoleColor(role)]"
-            >
-              {{ role }}
-            </span>
-          </template>
-          <span v-else class="px-3 py-1 rounded-lg text-xs font-bold border bg-gray-100 text-gray-500 border-gray-200">
-            MEMBER
-          </span>
+      <div class="lg:col-span-1">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 relative overflow-hidden">
+          <div class="absolute -top-10 -right-10 w-32 h-32 bg-blue-50 rounded-full blur-2xl"></div>
+          
+          <div class="relative z-10 text-center">
+             <div class="mx-auto w-20 h-20 bg-gradient-to-br from-gray-800 to-black text-white rounded-2xl flex items-center justify-center text-2xl font-bold shadow-lg mb-4">
+                {{ userInitials }}
+             </div>
+             <h2 class="text-lg font-bold text-gray-800">{{ user?.name }}</h2>
+             <p class="text-sm text-gray-500 mb-4">{{ user?.email }}</p>
+             
+             <div class="flex flex-wrap gap-2 justify-center">
+                <template v-if="user?.roles && user.roles.length">
+                  <span v-for="role in user.roles" :key="role" :class="getRoleColor(role)" class="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase border tracking-wide">
+                    {{ role }}
+                  </span>
+                </template>
+                <span v-else class="px-2.5 py-0.5 bg-gray-50 text-gray-400 border border-gray-100 rounded text-[10px] font-bold uppercase">
+                   NO ROLES
+                </span>
+             </div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-gray-50 text-center">
+             <p class="text-[10px] text-gray-400 uppercase font-bold">User ID: #{{ user?.id }}</p>
+          </div>
         </div>
       </div>
 
-      <div class="p-8 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-        
-        <div class="md:col-span-2 flex justify-center md:justify-start">
-          <NuxtLink to="/profile" class="group relative cursor-pointer" title="Edit Profil">
-            <div class="w-20 h-20 bg-gradient-to-tr from-blue-600 to-indigo-600 rounded-2xl flex items-center justify-center text-white text-2xl font-bold shadow-lg transform rotate-3 group-hover:rotate-0 group-hover:scale-105 transition-all duration-300">
-              {{ userInitials }}
-            </div>
-            <div class="absolute -bottom-2 -right-2 bg-white text-blue-600 p-1.5 rounded-full shadow-md border border-blue-50 opacity-0 group-hover:opacity-100 transition-opacity transform translate-y-2 group-hover:translate-y-0">
-               <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
-            </div>
-          </NuxtLink>
-        </div>
+      <div class="lg:col-span-2">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 h-full flex flex-col justify-center items-center p-10 text-center border-dashed border-2 border-gray-200">
+          
+          <div class="w-16 h-16 bg-blue-50 text-blue-500 rounded-full flex items-center justify-center mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+            </svg>
+          </div>
+          
+          <h3 class="text-xl font-bold text-gray-900 mb-2">Area Kerja Aplikasi</h3>
+          <p class="text-gray-500 max-w-md mx-auto mb-6">
+            Ini adalah template kosong. Silakan mulai kembangkan fitur <strong class="text-blue-600">{{ appName }}</strong> Anda di sini.
+          </p>
 
-        <div class="md:col-span-10 grid grid-cols-1 sm:grid-cols-2 gap-6">
-          <div>
-            <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Nama Lengkap</label>
-            
-            <NuxtLink to="/profile" class="text-lg font-bold text-gray-800 hover:text-blue-600 underline decoration-blue-200 underline-offset-4 transition-colors">
-              {{ user?.name || '-' }}
-            </NuxtLink>
+          <div class="flex gap-3">
+             <button class="px-5 py-2.5 bg-blue-600 text-white font-bold rounded-xl shadow hover:bg-blue-700 transition">
+               + Buat Fitur Baru
+             </button>
+             <button class="px-5 py-2.5 bg-white border border-gray-200 text-gray-600 font-bold rounded-xl hover:bg-gray-50 transition">
+               Lihat Dokumentasi
+             </button>
           </div>
-          
-          <div>
-            <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Email Address</label>
-            <p class="text-lg font-medium text-gray-600">{{ user?.email || '-' }}</p>
-          </div>
-          
-          <div>
-            <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">User ID</label>
-            <p class="font-mono text-gray-500 bg-gray-100 px-2 py-0.5 rounded inline-block text-xs">#{{ user?.id }}</p>
-          </div>
-          
-          <div>
-            <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Status Kemitraan</label>
-            <div class="flex items-center gap-2">
-              <span class="flex h-2 w-2 relative">
-                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
-              </span>
-              <span class="text-sm text-green-600 font-bold">Terverifikasi</span>
-            </div>
-          </div>
-        </div>
 
+        </div>
       </div>
+
     </div>
-
-    <div>
-      <h3 class="text-lg font-bold text-gray-800 mb-6 flex items-center gap-2">
-        Aplikasi & Layanan
-      </h3>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        
-        <template v-for="(menu, idx) in appMenus" :key="idx">
-          <NuxtLink 
-            v-if="menu.show" 
-            :to="menu.to"
-            class="group bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-lg hover:border-blue-200 transition-all duration-300 relative overflow-hidden transform hover:-translate-y-1"
-          >
-            <div :class="`absolute -top-10 -right-10 w-32 h-32 bg-${menu.color}-50 rounded-full transition-transform group-hover:scale-150 opacity-50`"></div>
-
-            <div class="relative z-10">
-              <div :class="`w-12 h-12 bg-${menu.color}-100 text-${menu.color}-600 rounded-xl flex items-center justify-center mb-5 group-hover:bg-${menu.color}-600 group-hover:text-white transition-colors duration-300 shadow-sm`">
-                <svg v-if="menu.icon === 'server'" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" />
-                </svg>
-
-                <svg v-else-if="menu.icon === 'users'" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                </svg>
-                
-                <svg v-else-if="menu.icon === 'edit'" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                </svg>
-                
-                <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-
-              <h3 class="text-lg font-bold text-gray-800 mb-2 group-hover:text-blue-600 transition">{{ menu.title }}</h3>
-              <p class="text-sm text-gray-500 mb-6 leading-relaxed">{{ menu.desc }}</p>
-              
-              <div class="flex items-center text-xs font-bold uppercase tracking-wider text-gray-400 group-hover:text-blue-600 transition">
-                Buka Panel 
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1 transition-transform group-hover:translate-x-1" viewBox="0 0 20 20" fill="currentColor">
-                  <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
-                </svg>
-              </div>
-            </div>
-          </NuxtLink>
-        </template>
-
-      </div>
-    </div>
-
   </div>
 </template>

@@ -1,84 +1,56 @@
 <script setup lang="ts">
-// Matikan layout default agar fokus di pesan error
-definePageMeta({
-  layout: false 
-})
+definePageMeta({ layout: false })
+const config = useRuntimeConfig()
 
-const goBack = () => {
-  return navigateTo('/dashboard')
-}
+// Ambil identitas aplikasi dari config (Biar dinamis)
+const appName = computed(() => config.public.appName || 'System')
+const appInitial = computed(() => appName.value.charAt(0).toUpperCase())
 </script>
 
 <template>
-  <div class="min-h-screen bg-gray-50 flex flex-col items-center justify-center px-4 font-sans relative overflow-hidden">
+  <div class="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-gray-50 px-4 font-sans text-center">
     
-    <div class="absolute top-1/4 -left-10 w-72 h-72 bg-blue-100 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
-    <div class="absolute bottom-1/4 -right-10 w-72 h-72 bg-red-100 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
+    <div class="absolute -left-10 top-1/4 h-72 w-72 animate-pulse rounded-full bg-blue-100 blur-3xl opacity-40 mix-blend-multiply"></div>
+    <div class="absolute -right-10 bottom-1/4 h-72 w-72 animate-pulse rounded-full bg-red-100 blur-3xl opacity-40 mix-blend-multiply delay-700"></div>
 
-    <div class="relative bg-white p-10 rounded-3xl shadow-xl border border-gray-100 max-w-md w-full text-center transition-all duration-300 hover:shadow-2xl">
+    <div class="relative z-10 w-full max-w-md rounded-3xl border border-gray-100 bg-white p-10 shadow-xl transition-all hover:shadow-2xl">
       
-      <div class="relative w-24 h-24 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-6">
-        <div class="absolute inset-0 bg-red-100 rounded-full animate-ping opacity-75"></div>
-        
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-red-500 relative z-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <div class="mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-red-50">
+        <div class="absolute h-20 w-20 animate-ping rounded-full bg-red-100 opacity-75"></div>
+        <svg xmlns="http://www.w3.org/2000/svg" class="relative z-10 h-10 w-10 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
         </svg>
       </div>
 
-      <h1 class="text-3xl font-extrabold text-gray-900 mb-3 tracking-tight">
-        Akses Dibatasi
-      </h1>
+      <h1 class="mb-3 text-3xl font-extrabold tracking-tight text-gray-900">Akses Dibatasi</h1>
       
-      <p class="text-gray-500 mb-8 leading-relaxed text-sm">
+      <p class="mb-8 text-sm leading-relaxed text-gray-500">
         Mohon maaf, akun Anda tidak memiliki izin 
-        <span class="font-bold text-gray-700 bg-gray-100 px-1 rounded">(Role)</span> 
+        <span class="rounded bg-gray-100 px-1 font-bold text-gray-700">(Role)</span> 
         yang sesuai untuk mengakses halaman ini.
       </p>
 
       <div class="flex flex-col gap-3">
-        <button 
-          @click="goBack" 
-          class="w-full bg-gray-900 text-white font-bold py-3.5 px-6 rounded-xl hover:bg-black transition-all duration-200 transform hover:-translate-y-0.5 shadow-lg flex items-center justify-center gap-2"
-        >
+        <button @click="navigateTo('/dashboard')" class="flex w-full items-center justify-center gap-2 rounded-xl bg-gray-900 px-6 py-3.5 font-bold text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-black">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
           Kembali ke Dashboard
         </button>
         
-        <NuxtLink 
-          to="/login" 
-          class="w-full bg-white text-gray-600 font-bold py-3.5 px-6 rounded-xl border border-gray-200 hover:bg-gray-50 hover:text-blue-600 transition-colors"
-        >
+        <NuxtLink to="/login" class="w-full rounded-xl border border-gray-200 bg-white px-6 py-3.5 font-bold text-gray-600 transition-colors hover:bg-gray-50 hover:text-blue-600">
           Ganti Akun
         </NuxtLink>
       </div>
-
     </div>
 
-    <div class="mt-8 text-center opacity-60">
-      <div class="flex items-center justify-center gap-2 mb-2">
-        <div class="w-6 h-6 bg-blue-600 rounded text-white font-bold flex items-center justify-center text-xs">P</div>
-        <span class="font-bold text-gray-500 text-sm tracking-tight">Partnership<span class="text-blue-600">NF</span></span>
+    <div class="mt-8 flex flex-col items-center opacity-60">
+      <div class="mb-2 flex items-center gap-2">
+        <div class="flex h-6 w-6 items-center justify-center rounded bg-blue-600 text-xs font-bold text-white">{{ appInitial }}</div>
+        <span class="text-sm font-bold tracking-tight text-gray-500">{{ appName }}</span>
       </div>
-      <p class="text-[10px] text-gray-400 uppercase tracking-widest">
+      <p class="text-[10px] uppercase tracking-widest text-gray-400">
         &copy; {{ new Date().getFullYear() }} Security System
       </p>
     </div>
 
   </div>
 </template>
-
-<style scoped>
-/* Animasi Blob Background */
-@keyframes blob {
-  0% { transform: translate(0px, 0px) scale(1); }
-  33% { transform: translate(30px, -50px) scale(1.1); }
-  66% { transform: translate(-20px, 20px) scale(0.9); }
-  100% { transform: translate(0px, 0px) scale(1); }
-}
-.animate-blob {
-  animation: blob 7s infinite;
-}
-.animation-delay-2000 {
-  animation-delay: 2s;
-}
-</style>

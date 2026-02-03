@@ -1,143 +1,92 @@
 <script setup lang="ts">
-
-// title
-useHead({
-  title: 'Login | PARTNERSHIP MBX',
-})
-
 definePageMeta({
-  auth: {
-    unauthenticatedOnly: true,
-    navigateAuthenticatedTo: '/', 
-  }
+  layout: false,
+  auth: { unauthenticatedOnly: true, navigateAuthenticatedTo: '/dashboard' }
 })
 
 const config = useRuntimeConfig()
 const route = useRoute()
 const { signIn } = useAuth()
 
-// State untuk UI
+// State & Branding
 const loading = ref(false)
-const errorMsg = ref('') 
+const errorMsg = ref('')
+const appName = computed(() => config.public.appName || 'SSO Portal')
+const appInitial = computed(() => appName.value.charAt(0).toUpperCase())
 
-// Fungsi Redirect ke SSO
+// 1. Redirect ke Go Backend
 const loginWithSSO = () => {
   loading.value = true
-  errorMsg.value = '' // Reset error jika ada
+  errorMsg.value = ''
   
-  const ssoUrl = `${config.public.sso.baseUrl}/oauth/authorize`
   const params = new URLSearchParams({
     client_id: config.public.sso.clientId,
     response_type: 'code',
-    redirect_uri: config.public.sso.redirectUri, 
+    redirect_uri: config.public.sso.redirectUri
   })
   
-  // Redirect user
-  window.location.href = `${ssoUrl}?${params.toString()}`
+  window.location.href = `${config.public.sso.baseUrl}/oauth/authorize?${params.toString()}`
 }
 
-// Handler saat User kembali dari SSO (Callback)
+// 2. Handle Callback (Saat balik dari SSO)
 onMounted(async () => {
-  // Cek apakah ada 'code' di URL
   if (route.query.code) {
     loading.value = true
-    
     try {
-      await signIn(
-        { code: route.query.code }, 
-        { redirect: false }
-      )
-      
-      // Sukses? Langsung ke Dashboard
+      await signIn({ code: route.query.code }, { redirect: false })
       await navigateTo('/dashboard', { replace: true })
-
-    } catch (e: any) {
-      // Gagal? Tampilkan pesan error di layar (bukan alert)
-      console.error("Auth Error:", e) // Tetap log error sistem di console untuk developer
-      errorMsg.value = "Gagal memverifikasi login. Kode otentikasi kadaluarsa atau tidak valid."
-      
-      // Bersihkan URL agar user bisa coba lagi tanpa refresh
-      const newUrl = window.location.pathname
-      window.history.replaceState({}, document.title, newUrl)
+    } catch (e) {
+      errorMsg.value = "Sesi kadaluarsa atau tidak valid."
+      window.history.replaceState({}, document.title, window.location.pathname)
     } finally {
       loading.value = false
     }
   }
 })
 </script>
+
 <template>
-  <div class="min-h-screen bg-gray-50 flex items-center justify-center px-4 font-sans text-gray-600">
+  <div class="relative min-h-screen flex items-center justify-center bg-gray-50 px-4 font-sans text-gray-900">
     
-    <div class="w-full max-w-sm bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden transition-all duration-300">
+    <div class="absolute inset-0 overflow-hidden">
+      <div class="absolute -top-[30%] -left-[10%] w-[70%] h-[70%] rounded-full bg-blue-100/40 blur-3xl animate-pulse"></div>
+      <div class="absolute -bottom-[30%] -right-[10%] w-[70%] h-[70%] rounded-full bg-indigo-100/40 blur-3xl animate-pulse delay-1000"></div>
+    </div>
+
+    <div class="relative w-full max-w-sm rounded-3xl bg-white p-8 shadow-xl ring-1 ring-gray-100 transition-all">
       
-      <div class="p-8 text-center">
-        <div class="mx-auto w-12 h-12 bg-gradient-to-tr from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-md mb-5">
-          K
+      <div class="mb-8 text-center">
+        <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-2xl font-bold text-white shadow-lg">
+          {{ appInitial }}
         </div>
-
-        <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight mb-2">
-          KabarNF
-        </h1>
-        <p class="text-sm text-gray-500 mb-8 leading-relaxed">
-          Masuk dengan akun terdaftar untuk <br> mengelola konten partnership.
-        </p>
-        
-        <transition name="fade">
-          <div v-if="errorMsg" class="mb-6 p-4 bg-red-50 border border-red-100 rounded-xl text-left flex gap-3">
-            <svg class="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-            <div class="text-xs text-red-600">
-              <strong class="font-bold block mb-1">Akses Ditolak</strong>
-              {{ errorMsg }}
-            </div>
-          </div>
-        </transition>
-
-        <div v-if="loading" class="py-6 flex flex-col items-center justify-center space-y-3">
-          <div class="relative w-10 h-10">
-            <div class="absolute inset-0 border-4 border-blue-100 rounded-full"></div>
-            <div class="absolute inset-0 border-4 border-blue-600 rounded-full border-t-transparent animate-spin"></div>
-          </div>
-          <p class="text-xs font-semibold text-blue-600 animate-pulse">
-            Menghubungkan ke SSO...
-          </p>
-        </div>
-
-        <div v-else>
-          <button 
-            @click="loginWithSSO"
-            :disabled="loading"
-            class="group w-full relative flex justify-center items-center gap-3 py-3.5 px-4 border border-transparent text-sm font-bold rounded-xl text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200 shadow-lg hover:shadow-blue-500/30 transform hover:-translate-y-0.5"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-100 group-hover:text-white transition" viewBox="0 0 20 20" fill="currentColor">
-              <path fill-rule="evenodd" d="M3 5a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2h-2.22l.9-1.35a1 1 0 00-1.66-1.12l-2 3a1 1 0 00.83 1.55H15a4 4 0 004-4V5a4 4 0 00-4-4H5a4 4 0 00-4 4v8a4 4 0 004 4h1.11l-1.66 2.49a1 1 0 001.66 1.12l2-3a1 1 0 00-.83-1.55H5a2 2 0 01-2-2V5z" clip-rule="evenodd" />
-              <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
-            </svg>
-            Masuk dengan SSO NF
-          </button>
-          
-          <div class="mt-8 pt-6 border-t border-gray-100">
-            <p class="text-[10px] uppercase tracking-widest text-gray-400 font-semibold">
-              &copy; {{ new Date().getFullYear() }} Partnership Nurul Fikri
-            </p>
-          </div>
-        </div>
-
+        <h1 class="text-xl font-bold tracking-tight">{{ appName }}</h1>
+        <p class="text-xs font-medium text-gray-500">Masuk untuk melanjutkan akses</p>
       </div>
+
+      <div v-if="errorMsg" class="mb-6 flex items-start gap-3 rounded-xl bg-red-50 p-4 text-xs text-red-600 ring-1 ring-red-100">
+        <svg class="mt-0.5 h-4 w-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        <div><strong class="block font-bold">Gagal Masuk</strong>{{ errorMsg }}</div>
+      </div>
+
+      <div v-if="loading" class="flex flex-col items-center py-4">
+        <div class="h-10 w-10 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600"></div>
+        <p class="mt-3 animate-pulse text-xs font-bold text-blue-600">Menghubungkan ke SSO...</p>
+      </div>
+
+      <div v-else>
+        <button 
+          @click="loginWithSSO"
+          class="flex w-full items-center justify-center gap-3 rounded-xl bg-gray-900 py-3.5 px-4 font-bold text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-black hover:shadow-xl"
+        >
+          <svg class="h-5 w-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+          Login via SSO Account
+        </button>
+        
+        <p class="mt-8 text-center text-[10px] font-bold uppercase tracking-widest text-gray-400">
+          Secured by Bimbel Nurul Fikri SSO
+        </p>
+      </div>
+
     </div>
   </div>
 </template>
-
-<style scoped>
-/* Transisi halus untuk alert error */
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.3s ease;
-}
-
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-}
-</style>

@@ -38,10 +38,11 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     // Private Keys (Hanya terbaca di Server side)
-    ssoClientSecret: process.env.NUXT_SSO_CLIENT_SECRET,
+    ssoClientSecret: process.env.NUXT_PUBLIC_SSO_CLIENT_SECRET,
 
     // Public Keys (Terbaca di Client & Server)
     public: {
+      appName: process.env.NUXT_PUBLIC_APP_NAME || 'Kit SSO',
       sso: {
         baseUrl: process.env.NUXT_PUBLIC_SSO_BASE_URL,
         clientId: process.env.NUXT_PUBLIC_SSO_CLIENT_ID,
