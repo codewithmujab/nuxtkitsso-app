@@ -30,10 +30,11 @@ export default defineEventHandler(async (event) => {
   params.append('code', body.code)
 
   try {
-    // 4. TEMBAK GO
+  // 4. TEMBAK GO
     const targetUrl = `${config.public.sso.baseUrl}/oauth/token`
     
-    const response = await $fetch(targetUrl, {
+    // [PERBAIKAN] Tambahkan ': any' disini agar TypeScript tidak protes
+    const response: any = await $fetch(targetUrl, {
       method: 'POST',
       body: params,
       headers: { 
@@ -44,15 +45,16 @@ export default defineEventHandler(async (event) => {
     })
 
     // 5. CEK BALASAN GO
-    // if (response.error) {
-    //    console.error("❌ [AUTH] Ditolak SSO:", response.error_description || response.error)
-    //    return { 
-    //      error: true, 
-    //      message: "Gagal memverifikasi akun. (Invalid Grant)", 
-    //      // Di production, jangan kirim 'details' lengkap ke user untuk keamanan
-    //      // details: response 
-    //    }
-    // }
+    // Cek dulu apakah response null/undefined, baru cek access_token
+    if (!response || !response.access_token) {
+       console.error("❌ [AUTH] Gagal SSO:", response)
+       
+       throw createError({
+         statusCode: 401,
+         statusMessage: "Invalid Grant",
+         message: "Gagal verifikasi kode SSO."
+       })
+    }
 
     // SUKSES
     return response

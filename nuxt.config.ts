@@ -5,6 +5,7 @@ export default defineNuxtConfig({
   modules: ['@sidebase/nuxt-auth', '@nuxtjs/tailwindcss'],
 
   auth: {
+    baseURL: '/api/auth', // Base URL untuk internal API Nuxt
     provider: {
       type: 'local', 
       
@@ -21,7 +22,7 @@ export default defineNuxtConfig({
 
       token: {
         signInResponseTokenPointer: '/access_token',
-        maxAgeInSeconds: 7200,
+        maxAgeInSeconds: 7200, // 2 Jam (Sama dengan backend Go)
       },
       
       pages: {

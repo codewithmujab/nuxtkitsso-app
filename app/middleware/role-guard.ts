@@ -1,18 +1,20 @@
+// middleware/rbac.ts
 export default defineNuxtRouteMiddleware((to, from) => {
   const { hasRole } = useRole()
-
-  // 1. Ambil daftar role yang diizinkan dari konfigurasi halaman
-  // Nanti kita set di definePageMeta
+  
+  // Ambil meta, pastikan tipe datanya array
   const allowedRoles = to.meta.allowedRoles as string[] | undefined
 
-  // 2. Jika halaman tidak butuh role khusus, biarkan lewat
+  // 1. Jika halaman public (tidak ada batasan role), loloskan
   if (!allowedRoles || allowedRoles.length === 0) {
     return
   }
 
-  // 3. Cek apakah user punya hak akses
+  // 2. Cek Role
   if (!hasRole(allowedRoles)) {
-    // 4. Jika TIDAK punya akses, lempar ke halaman 403 (Forbidden)
+    // Opsional: Lempar pesan error ke console biar gampang debug
+    console.warn(`⛔ Akses ditolak ke ${to.path}. Butuh role: [${allowedRoles.join(', ')}]`)
+    
     return navigateTo('/unauthorized')
   }
 })

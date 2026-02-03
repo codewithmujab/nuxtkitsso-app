@@ -1,109 +1,117 @@
 <script setup lang="ts">
-// 1. Matikan Middleware Auth agar halaman ini bisa diakses PUBLIK
+// title
+useHead({
+  title: 'Selamat Datang | PARTNERSHIP MBX',
+})
+
+// Menggunakan layout 'default' yang baru kita buat
 definePageMeta({
+  layout: 'default',
   auth: false 
 })
 
 const { status, data } = useAuth()
-const config = useRuntimeConfig()
 
-// Helper untuk mengambil nama depan saja
+// Helper aman ambil nama
 const firstName = computed(() => {
-  if (data.value && (data.value as any).name) {
-    return (data.value as any).name.split(' ')[0]
+  const user = data.value as any
+  if (user && user.name) {
+    return user.name.split(' ')[0]
   }
-  return 'User'
+  return 'Partner'
 })
 </script>
 
 <template>
-  <div class="min-h-screen bg-gradient-to-br from-blue-50 to-white flex flex-col font-sans">
+  <div class="relative overflow-hidden">
     
-    <nav class="flex justify-between items-center px-8 py-6 w-full max-w-7xl mx-auto">
-      <div class="flex items-center gap-2">
-        <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-lg">
-          K
-        </div>
-        <span class="text-xl font-bold text-gray-800 tracking-tight">KabarNF</span>
-      </div>
-      
-      <div v-if="status === 'unauthenticated'">
-        <NuxtLink 
-          to="/login" 
-          class="text-sm font-semibold text-gray-600 hover:text-blue-600 transition"
-        >
-          Masuk Akun
-        </NuxtLink>
-      </div>
-    </nav>
+    <div class="absolute -top-24 -left-24 w-96 h-96 bg-blue-100 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
+    <div class="absolute top-0 -right-4 w-72 h-72 bg-indigo-100 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
 
-    <main class="flex-grow flex flex-col items-center justify-center text-center px-4 -mt-10">
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-32 flex flex-col items-center text-center">
       
-      <span class="bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1 rounded-full mb-6 border border-blue-200">
-        Versi 2.0 Kini Tersedia 🚀
+      <span class="inline-flex items-center gap-2 bg-blue-50 border border-blue-100 text-blue-700 text-xs font-bold px-4 py-1.5 rounded-full mb-8 shadow-sm">
+        <span class="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
+        Sistem Kemitraan Terpadu v2.0
       </span>
 
-      <h1 class="text-4xl md:text-6xl font-extrabold text-gray-900 mb-6 leading-tight">
-        Platform Manajemen <br>
-        <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">
-          Konten Terintegrasi
+      <h1 class="text-5xl md:text-7xl font-extrabold text-gray-900 mb-6 tracking-tight leading-[1.1]">
+        Kolaborasi Tanpa Batas <br>
+        <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600">
+          Sekolah & Industri
         </span>
       </h1>
 
-      <p class="text-lg text-gray-500 mb-10 max-w-2xl mx-auto leading-relaxed">
-        Kelola berita, artikel, dan kontributor dalam satu pintu. 
-        Terhubung langsung dengan Single Sign-On (SSO) Nurul Fikri yang aman dan cepat.
+      <p class="text-lg md:text-xl text-gray-500 mb-10 max-w-3xl mx-auto leading-relaxed">
+        Platform digital untuk menjembatani kerjasama antara Sekolah, Kampus, dan Mitra Industri. 
+        Kelola MoU, Magang, dan Event Pendidikan dalam satu ekosistem yang terintegrasi dengan SSO Nurul Fikri.
       </p>
 
-      <div class="flex flex-col sm:flex-row gap-4 w-full justify-center">
+      <div class="flex flex-col sm:flex-row gap-4 w-full justify-center items-center">
         
-        <div v-if="status === 'authenticated'" class="animate-fade-in-up">
-          <p class="text-sm text-gray-500 mb-3">Halo kembali, <strong>{{ firstName }}</strong>!</p>
-          <NuxtLink 
-            to="/dashboard" 
-            class="inline-flex items-center justify-center px-8 py-3 text-base font-bold text-white transition-all duration-200 bg-blue-600 border border-transparent rounded-full hover:bg-blue-700 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-600"
-          >
-            Buka Dashboard Saya
-            <svg class="w-5 h-5 ml-2 -mr-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
-          </NuxtLink>
+        <div v-if="status === 'authenticated'" class="animate-fade-in">
+          <div class="flex flex-col items-center gap-3">
+             <p class="text-sm text-gray-500">Selamat datang kembali, <strong class="text-gray-800">{{ firstName }}</strong>!</p>
+             <NuxtLink 
+              to="/dashboard" 
+              class="group relative inline-flex items-center justify-center px-8 py-3.5 text-base font-bold text-white transition-all duration-200 bg-blue-600 rounded-full hover:bg-blue-700 hover:shadow-lg hover:-translate-y-0.5"
+            >
+              Akses Dashboard Mitra
+              <svg class="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </NuxtLink>
+          </div>
         </div>
 
         <div v-else class="flex flex-col sm:flex-row gap-4">
           <NuxtLink 
             to="/login"
-            class="inline-flex items-center justify-center px-8 py-3 text-base font-bold text-white transition-all duration-200 bg-gray-900 border border-transparent rounded-full hover:bg-gray-700 hover:shadow-lg focus:outline-none"
+            class="inline-flex items-center justify-center px-8 py-3.5 text-base font-bold text-white transition-all duration-200 bg-gray-900 rounded-full hover:bg-gray-800 hover:shadow-lg hover:-translate-y-0.5"
           >
-            Login dengan SSO
+            Mulai Kerjasama
           </NuxtLink>
           
-          <a href="#" class="inline-flex items-center justify-center px-8 py-3 text-base font-bold text-gray-700 transition-all duration-200 bg-white border border-gray-200 rounded-full hover:bg-gray-50 hover:border-gray-300 focus:outline-none">
-            Pelajari Lebih Lanjut
+          <a href="#" class="inline-flex items-center justify-center px-8 py-3.5 text-base font-bold text-gray-700 transition-all duration-200 bg-white border border-gray-200 rounded-full hover:bg-gray-50 hover:border-gray-300">
+            Pelajari Prosedur
           </a>
         </div>
 
       </div>
-    </main>
 
-    <footer class="py-6 text-center text-sm text-gray-400">
-      &copy; 2026 Tim IT KabarNF. All rights reserved.
-    </footer>
+      <div class="mt-20 pt-10 border-t border-gray-100 w-full">
+        <p class="text-sm font-semibold text-gray-400 uppercase tracking-widest mb-6">Dipercaya oleh Instansi Pendidikan</p>
+        <div class="flex justify-center gap-8 opacity-50 grayscale hover:grayscale-0 transition-all duration-500">
+           <div class="h-8 w-24 bg-gray-200 rounded"></div>
+           <div class="h-8 w-24 bg-gray-200 rounded"></div>
+           <div class="h-8 w-24 bg-gray-200 rounded"></div>
+           <div class="h-8 w-24 bg-gray-200 rounded"></div>
+        </div>
+      </div>
 
+    </div>
   </div>
 </template>
 
 <style scoped>
-.animate-fade-in-up {
-  animation: fadeInUp 0.5s ease-out;
+/* Animasi tambahan */
+@keyframes blob {
+  0% { transform: translate(0px, 0px) scale(1); }
+  33% { transform: translate(30px, -50px) scale(1.1); }
+  66% { transform: translate(-20px, 20px) scale(0.9); }
+  100% { transform: translate(0px, 0px) scale(1); }
 }
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.animate-blob {
+  animation: blob 7s infinite;
+}
+.animation-delay-2000 {
+  animation-delay: 2s;
+}
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 </style>

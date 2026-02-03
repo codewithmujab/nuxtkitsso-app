@@ -1,23 +1,30 @@
+// composables/useRole.ts
+interface UserSession {
+  id: number
+  name: string
+  email: string
+  roles: string[] // Ini yang penting
+}
+
 export const useRole = () => {
-  const { data } = useAuth() // Asumsi Bapak pakai module auth yang sama
+  const { data } = useAuth()
 
-  // Helper: Cek apakah punya SALAH SATU dari role yang diminta
   const hasRole = (requiredRoles: string | string[]) => {
-    const user = data.value as any
-    const userRoles = user?.roles || [] // Pastikan array
+    // Casting ke Interface UserSession biar aman
+    const user = data.value as UserSession | null 
+    
+    // Safety check: Kalau user belum login/data null, return false
+    if (!user || !user.roles) return false
 
-    // Jika input cuma string satu ('admin'), bungkus jadi array
+    const userRoles = user.roles
     const rolesToCheck = Array.isArray(requiredRoles) ? requiredRoles : [requiredRoles]
 
-    // Cek irisan: Apakah ada role user yang cocok dengan role yang diminta?
     return rolesToCheck.some((r) => userRoles.includes(r))
   }
 
-  // Helper: Cek apakah user adalah ADMIN (shortcut)
-  const isAdmin = computed(() => hasRole('admin'))
+  // const isAdmin = computed(() => hasRole('admin')) 
+  // Versi computed kadang telat update di middleware, saran saya pakai function biasa:
+  const isAdmin = () => hasRole('admin')
 
-  return {
-    hasRole,
-    isAdmin
-  }
+  return { hasRole, isAdmin }
 }
