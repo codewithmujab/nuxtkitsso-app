@@ -14,7 +14,7 @@ export default defineEventHandler(async (event) => {
   // 2. VALIDASI INPUT
   if (!body || !body.code) {
     // Log error di server (untuk admin), tapi return pesan sopan ke user
-    console.error("❌ [AUTH] Login Gagal: Code tidak diterima dari browser.")
+    console.error("[AUTH] Login Gagal: Code tidak diterima dari browser.")
     return { 
       error: true, 
       message: "Proses login terganggu. Silakan refresh halaman dan coba lagi." 
@@ -47,7 +47,7 @@ export default defineEventHandler(async (event) => {
     // 5. CEK BALASAN GO
     // Cek dulu apakah response null/undefined, baru cek access_token
     if (!response || !response.access_token) {
-       console.error("❌ [AUTH] Gagal SSO:", response)
+       console.error("[AUTH] Gagal SSO:", response)
        
        throw createError({
          statusCode: 401,
@@ -60,7 +60,7 @@ export default defineEventHandler(async (event) => {
     return response
 
   } catch (err: any) {
-    console.error("🔥 [AUTH] Error Koneksi:", err.message)
+    console.error("[AUTH] Error Koneksi:", err.message)
     return { 
       error: true, 
       message: "Terjadi kesalahan koneksi ke server autentikasi." 

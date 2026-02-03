@@ -13,7 +13,7 @@ export default defineNuxtRouteMiddleware((to, from) => {
   // 2. Cek Role
   if (!hasRole(allowedRoles)) {
     // Opsional: Lempar pesan error ke console biar gampang debug
-    console.warn(`⛔ Akses ditolak ke ${to.path}. Butuh role: [${allowedRoles.join(', ')}]`)
+    console.warn(`Akses ditolak ke ${to.path}. Butuh role: [${allowedRoles.join(', ')}]`)
     
     return navigateTo('/unauthorized')
   }

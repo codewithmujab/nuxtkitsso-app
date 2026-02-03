@@ -32,7 +32,7 @@ export default defineEventHandler(async (event) => {
     // Hanya log error jika benar-benar gagal koneksi/crash
     // Jika error 401 (Token Expired) dari Go, itu hal wajar, tidak perlu pakai console.error yang heboh
     if (error.statusCode !== 401) {
-      console.error("⚠️ [SESSION] Gagal mengambil profil:", error.message)
+      console.error("[SESSION] Gagal mengambil profil:", error.message)
     }
 
     // Lempar error 401 ke frontend supaya Nuxt Auth tahu user harus logout
