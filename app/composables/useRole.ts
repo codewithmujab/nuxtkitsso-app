@@ -1,29 +1,47 @@
 // composables/useRole.ts
+
 interface UserSession {
   id: number
   name: string
   email: string
-  roles: string[] // Ini yang penting
+  // Data dari Go: Map { "client_id_A": ["admin"], "client_id_B": ["pegawai"] }
+  app_roles?: Record<string, string[]>
 }
 
 export const useRole = () => {
   const { data } = useAuth()
+  const config = useRuntimeConfig()
 
+  // Fungsi Inti: Cek ID Dulu -> Baru Cek Role
   const hasRole = (requiredRoles: string | string[]) => {
-    // Casting ke Interface UserSession biar aman
-    const user = data.value as UserSession | null 
+    // 1. Ambil Data User & Casting biar aman
+    const user = data.value as UserSession | null
     
-    // Safety check: Kalau user belum login/data null, return false
-    if (!user || !user.roles) return false
+    // Safety: Kalau belum login atau data role kosong, tolak.
+    if (!user || !user.app_roles) return false
 
-    const userRoles = user.roles
+    // 2. [LANGKAH KUNCI] BACA CLIENT ID APLIKASI INI
+    // Dia akan baca dari nuxt.config.ts > public > sso > clientId
+    // (Otomatis beda antara port 3000 dan 3001 sesuai .env masing-masing)
+    const ssoConfig = config.public.sso as any
+    const myClientId = ssoConfig?.clientId
+
+    if (!myClientId) {
+      console.error("FATAL: Client ID tidak ditemukan di Config! Cek .env anda.")
+      return false
+    }
+
+    // 3. [FILTERING] AMBIL HANYA ROLE MILIK ID INI
+    // Kalau login di 3000 (kabarnf), dia cuma ambil role "pegawai".
+    // Kalau login di 3001 (parthnership), dia cuma ambil role "admin".
+    const myRoles = user.app_roles[myClientId] || []
+
+    // 4. Cek apakah Role yang diminta ada di "kantong" role saya
     const rolesToCheck = Array.isArray(requiredRoles) ? requiredRoles : [requiredRoles]
-
-    return rolesToCheck.some((r) => userRoles.includes(r))
+    return rolesToCheck.some((r) => myRoles.includes(r))
   }
 
-  // const isAdmin = computed(() => hasRole('admin')) 
-  // Versi computed kadang telat update di middleware, saran saya pakai function biasa:
+  // Helper untuk Admin
   const isAdmin = () => hasRole('admin')
 
   return { hasRole, isAdmin }

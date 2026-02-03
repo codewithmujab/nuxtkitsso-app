@@ -4,6 +4,9 @@ definePageMeta({
   auth: { unauthenticatedOnly: true, navigateAuthenticatedTo: '/dashboard' }
 })
 
+// title
+useHead({ title: 'Login | SSO Starter Kit' })
+
 const config = useRuntimeConfig()
 const route = useRoute()
 const { signIn } = useAuth()

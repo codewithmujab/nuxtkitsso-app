@@ -1,31 +1,58 @@
 <script setup lang="ts">
-// 1. Setup
+// title
+useHead({ title: 'Dashboard | SSO Starter Kit' })
+
+// 1. Setup & Imports
 definePageMeta({ layout: 'default', middleware: 'role-guard' })
 
 const { data, signOut } = useAuth()
 const config = useRuntimeConfig()
+// Import composable roles (opsional jika butuh logic isAdmin, tapi kita pakai manual di bawah buat display)
 
-// 2. Dynamic Data
-const user = computed(() => data.value as any)
+// 2. Interface Data User (Format Baru Backend Go)
+interface UserSession {
+  id: number
+  name: string
+  email: string
+  // Backend mengirim Map: { "id_aplikasi": ["role"] }
+  app_roles?: Record<string, string[]>
+}
+
+// 3. Dynamic Data
+const user = computed(() => data.value as unknown as UserSession)
 const appName = computed(() => config.public.appName || 'Application')
 
-// 3. Helper Initials
+// 4. [LOGIC PENTING] Ambil Role Khusus Aplikasi Ini
+const currentAppRoles = computed(() => {
+  if (!user.value?.app_roles) return []
+  
+  // Ambil ID dari Config (misal: kabarnf-sso)
+  const ssoConfig = config.public.sso as any
+  const myClientId = ssoConfig?.clientId || ''
+  
+  // Ambil role dari map
+  return user.value.app_roles[myClientId] || []
+})
+
+// 5. Helper Initials
 const userInitials = computed(() => {
   const name = user.value?.name || 'User'
   return name.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase()
 })
 
-// 4. Logout Logic
+// 6. Logout Logic
 const handleLogout = async () => {
   await signOut({ redirect: false })
-  // Redirect ke SSO Logout endpoint untuk membersihkan session di server juga
-  window.location.href = `${config.public.sso.baseUrl}/logout?redirect_uri=${window.location.origin}`
+  const ssoConfig = config.public.sso as any
+  window.location.href = `${ssoConfig.baseUrl}/logout?redirect_uri=${ssoConfig.redirectUri}`
 }
 
-// 5. Helper Warna Role (Biar cantik)
+// 7. Helper Warna Role
 const getRoleColor = (role: string) => {
-  if (['admin', 'superadmin'].includes(role.toLowerCase())) return 'bg-purple-100 text-purple-700 border-purple-200'
-  if (['editor', 'manager'].includes(role.toLowerCase())) return 'bg-blue-100 text-blue-700 border-blue-200'
+  const r = role.toLowerCase()
+  if (['admin', 'superadmin'].includes(r)) return 'bg-purple-100 text-purple-700 border-purple-200'
+  if (['editor', 'manager', 'operator'].includes(r)) return 'bg-blue-100 text-blue-700 border-blue-200'
+  if (['pegawai', 'staff'].includes(r)) return 'bg-green-100 text-green-700 border-green-200'
   return 'bg-gray-100 text-gray-600 border-gray-200'
 }
 </script>
@@ -67,8 +94,13 @@ const getRoleColor = (role: string) => {
              <p class="text-sm text-gray-500 mb-4">{{ user?.email }}</p>
              
              <div class="flex flex-wrap gap-2 justify-center">
-                <template v-if="user?.roles && user.roles.length">
-                  <span v-for="role in user.roles" :key="role" :class="getRoleColor(role)" class="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase border tracking-wide">
+                <template v-if="currentAppRoles.length > 0">
+                  <span 
+                    v-for="role in currentAppRoles" 
+                    :key="role" 
+                    :class="getRoleColor(role)" 
+                    class="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase border tracking-wide"
+                  >
                     {{ role }}
                   </span>
                 </template>

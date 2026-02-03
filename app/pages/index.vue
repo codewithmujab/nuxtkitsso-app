@@ -1,4 +1,5 @@
 <script setup lang="ts">
+
 definePageMeta({ layout: 'default', auth: false })
 useHead({ title: 'Welcome | SSO Starter Kit' })
 
