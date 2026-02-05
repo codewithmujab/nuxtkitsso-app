@@ -2,10 +2,10 @@
 const { status } = useAuth()
 const config = useRuntimeConfig()
 
-// 1. Ambil Nama App dari Config (Default: SikoCloud App)
+// 1. Ambil Nama App dari Config (Default: KIT SSO)
 const appName = computed(() => config.public.appName as string)
 
-// 2. Ambil Huruf Depan untuk Logo (Misal: "Koperasi" -> "K")
+// 2. Ambil Huruf Depan untuk Logo (Misal: "KIT SSO" -> "K")
 const appInitial = computed(() => appName.value.charAt(0).toUpperCase())
 </script>
 

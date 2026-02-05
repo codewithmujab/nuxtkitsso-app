@@ -1,4 +1,4 @@
-// middleware/rbac.ts
+// middleware/role-guard.ts
 export default defineNuxtRouteMiddleware((to, from) => {
   const { hasRole } = useRole()
   
@@ -8,7 +8,7 @@ export default defineNuxtRouteMiddleware((to, from) => {
   // 1. Jika halaman public (tidak ada batasan role), loloskan
   if (!allowedRoles || allowedRoles.length === 0) {
     return
-  }
+  } 
 
   // 2. Cek Role
   if (!hasRole(allowedRoles)) {

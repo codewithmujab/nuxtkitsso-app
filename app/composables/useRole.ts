@@ -32,8 +32,8 @@ export const useRole = () => {
     }
 
     // 3. [FILTERING] AMBIL HANYA ROLE MILIK ID INI
-    // Kalau login di 3000 (kabarnf), dia cuma ambil role "pegawai".
-    // Kalau login di 3001 (parthnership), dia cuma ambil role "admin".
+    // Contoh :Kalau login di 3000 (kabarnf), dia cuma ambil role "pegawai".
+    // Contoh :Kalau login di 3001 (parthnership), dia cuma ambil role "admin".
     const myRoles = user.app_roles[myClientId] || []
 
     // 4. Cek apakah Role yang diminta ada di "kantong" role saya

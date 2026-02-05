@@ -7,7 +7,6 @@ definePageMeta({ layout: 'default', middleware: 'role-guard' })
 
 const { data, signOut } = useAuth()
 const config = useRuntimeConfig()
-// Import composable roles (opsional jika butuh logic isAdmin, tapi kita pakai manual di bawah buat display)
 
 // 2. Interface Data User (Format Baru Backend Go)
 interface UserSession {
